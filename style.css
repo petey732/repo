@@ -1,0 +1,156 @@
+:root {
+    --muji-red: #7F0019;
+    --bg-color: #F7F3F0;
+    --text-color: #333;
+    --border-color: #D1D1D1;
+}
+
+body {
+    margin: 0;
+    font-family: "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Navbar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 5%;
+    background: #fff;
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo { font-weight: bold; font-size: 22px; letter-spacing: 1px; }
+.sub-logo { font-size: 14px; color: var(--muji-red); margin-left: 5px; }
+
+.upload-btn {
+    text-decoration: none;
+    color: #fff;
+    background: var(--muji-red);
+    padding: 8px 16px;
+    font-size: 14px;
+}
+
+/* Hero */
+.hero { text-align: center; padding: 60px 20px; }
+.hero h1 { font-weight: 400; font-size: 2rem; margin-bottom: 10px; }
+.hero p { color: #666; font-size: 0.9rem; }
+
+/* Control Panel */
+.control-panel {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    justify-content: center;
+}
+
+#searchInput, #categoryFilter {
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    outline: none;
+    font-size: 14px;
+}
+
+#searchInput { width: 60%; }
+
+/* Grid */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 30px;
+}
+
+.product-card { background: transparent; position: relative; }
+.img-placeholder {
+    width: 100%;
+    aspect-ratio: 1/1;
+    background: #eee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+}
+
+.product-info { padding: 10px 0; }
+.product-info h3 { font-size: 15px; margin: 5px 0; font-weight: 500; }
+.product-price { color: var(--muji-red); font-size: 14px; font-weight: bold; }
+
+.delete-btn {
+    background: none; border: none; color: #999; 
+    font-size: 12px; cursor: pointer; text-decoration: underline;
+    margin-top: 5px; display: block;
+}
+
+/* Modal */
+.modal {
+    display: none; position: fixed; top: 0; left: 0; 
+    width: 100%; height: 100%; background: rgba(0,0,0,0.4);
+    align-items: center; justify-content: center; z-index: 200;
+}
+
+.modal-content { background: #fff; padding: 30px; width: 350px; }
+.modal-content h3 { margin-top: 0; font-weight: 500; }
+.modal-content input, .modal-content select {
+    width: 100%; margin-bottom: 15px; padding: 10px;
+    border: 1px solid var(--border-color); box-sizing: border-box;
+}
+
+.error-msg { color: var(--muji-red); font-size: 12px; margin-bottom: 10px; }
+.modal-btns { display: flex; justify-content: space-between; align-items: center; }
+#closeBtn { background: none; border: none; cursor: pointer; color: #666; }
+.submit-btn { background: var(--muji-red); color: white; border: none; padding: 10px 20px; cursor: pointer; }
+
+/* --- 響應式設計 (Mobile Responsive) --- */
+
+@media (max-width: 768px) {
+    /* 1. 調整標題大小 */
+    .hero h1 {
+        font-size: 1.5rem;
+    }
+    
+    /* 2. 搜尋列改為垂直堆疊 */
+    .control-panel {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    #searchInput {
+        width: 100%; /* 手機上搜尋框填滿 */
+    }
+
+    /* 3. 商品網格改為兩欄 (MUJI 手機版常見排版) */
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px; /* 手機間距縮小 */
+    }
+
+    /* 4. 隱藏部分導覽連結或調整 logo */
+    .logo {
+        font-size: 18px;
+    }
+
+    /* 5. 讓彈窗在手機上更寬 */
+    .modal-content {
+        width: 85%;
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    /* 極小螢幕 (如舊款手機) 改為單欄 */
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+}

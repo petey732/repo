@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUJI RE-LIFE | 二手交流平台</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">MUJI <span class="sub-logo">RE-LIFE</span></div>
+        <ul class="nav-links">
+            <li><a href="#" class="upload-btn">發布二手物品</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <h1>延續物件的生命</h1>
+        <p>讓不再使用的好物，找到下一個家。</p>
+    </header>
+
+    <section class="container control-panel">
+        <input type="text" id="searchInput" placeholder="搜尋物品名稱...">
+        <select id="categoryFilter">
+            <option value="all">所有類別</option>
+            <option value="家具">家具</option>
+            <option value="衣物">衣物</option>
+            <option value="家電">家電</option>
+            <option value="雜貨">雜貨</option>
+        </select>
+    </section>
+
+    <main class="container">
+        <div class="product-grid" id="productGrid">
+            </div>
+    </main>
+
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <h3>發布您的物品</h3>
+            <form id="uploadForm">
+                <input type="text" id="itemName" placeholder="物品名稱 (至少兩個字)" required>
+                <input type="number" id="itemPrice" placeholder="價格 (NT$)" required min="0">
+                <select id="itemCategory" required>
+                    <option value="">選擇類別</option>
+                    <option value="家具">家具</option>
+                    <option value="衣物">衣物</option>
+                    <option value="家電">家電</option>
+                    <option value="雜貨">雜貨</option>
+                </select>
+                <div class="error-msg" id="errorMsg"></div>
+                <div class="modal-btns">
+                    <button type="button" id="closeBtn">取消</button>
+                    <button type="submit" class="submit-btn">確認發布</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
