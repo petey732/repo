@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
     <nav class="navbar">
         <div class="logo">MUJI <span class="sub-logo">RE-LIFE</span></div>
         <ul class="nav-links">
@@ -32,15 +31,19 @@
     </section>
 
     <main class="container">
-        <div class="product-grid" id="productGrid">
-            </div>
+        <div class="product-grid" id="productGrid"></div>
     </main>
 
     <div id="uploadModal" class="modal">
         <div class="modal-content">
             <h3>發布您的物品</h3>
             <form id="uploadForm">
-                <input type="text" id="itemName" placeholder="物品名稱 (至少兩個字)" required>
+                <div class="file-upload-group">
+                    <label for="itemImage" class="custom-file-upload">選擇物品照片</label>
+                    <input type="file" id="itemImage" accept="image/*" style="display:none;">
+                    <div id="imagePreview" class="image-preview-container"></div>
+                </div>
+                <input type="text" id="itemName" placeholder="物品名稱" required>
                 <input type="number" id="itemPrice" placeholder="價格 (NT$)" required min="0">
                 <select id="itemCategory" required>
                     <option value="">選擇類別</option>
