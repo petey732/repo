@@ -1,92 +1,108 @@
-// 1. 初始化資料 (讀取緩存或預設值)
-let products = JSON.parse(localStorage.getItem('muji_items')) || [
-    { id: 1, name: "PP收納盒 / 大", price: 250, category: "家具", img: "📦" },
-    { id: 2, name: "棉混法蘭絨襯衫", price: 400, category: "衣物", img: "👕" },
-    { id: 3, name: "超音波芬香噴霧器", price: 900, category: "家電", img: "🌬️" }
-];
+let products = JSON.parse(localStorage.getItem('muji_items')) || [];
+let currentCompressedImage = "";
 
-// 獲取 DOM 元素
 const productGrid = document.getElementById('productGrid');
-const searchInput = document.getElementById('searchInput');
-const categoryFilter = document.getElementById('categoryFilter');
-const uploadBtn = document.querySelector('.upload-btn');
-const modal = document.getElementById('uploadModal');
 const uploadForm = document.getElementById('uploadForm');
+const imageInput = document.getElementById('itemImage');
+const imagePreview = document.getElementById('imagePreview');
 
-// 2. 渲染函式
+// --- 核心功能：圖片壓縮 ---
+function compressImage(file) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const MAX_WIDTH = 600; // 限制最大寬度以節省空間
+                let width = img.width;
+                let height = img.height;
+
+                if (width > MAX_WIDTH) {
+                    height *= MAX_WIDTH / width;
+                    width = MAX_WIDTH;
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                
+                // 轉換成 Base64，並設定品質為 0.6 (60%)
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+                resolve(dataUrl);
+            };
+        };
+    });
+}
+
+// 監聽圖片選取
+imageInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (file) {
+        currentCompressedImage = await compressImage(file);
+        imagePreview.innerHTML = `<img src="${currentCompressedImage}">`;
+    }
+});
+
+// 渲染
 function render(data = products) {
     productGrid.innerHTML = data.map(item => `
         <div class="product-card">
-            <div class="img-placeholder">${item.img}</div>
+            <div class="img-box"><img src="${item.img || 'https://via.placeholder.com/200'}"></div>
             <div class="product-info">
                 <h3>${item.name}</h3>
                 <p class="product-price">NT$ ${item.price}</p>
-                <small style="color:#999">${item.category}</small>
                 <button class="delete-btn" onclick="removeItem(${item.id})">移除物件</button>
             </div>
         </div>
     `).join('');
 }
 
-// 3. 儲存至 LocalStorage
-const saveToLocal = () => localStorage.setItem('muji_items', JSON.stringify(products));
+// 儲存與刪除
+const save = () => localStorage.setItem('muji_items', JSON.stringify(products));
 
-// 4. 搜尋與過濾邏輯
-const handleFilter = () => {
-    const term = searchInput.value.toLowerCase();
-    const cat = categoryFilter.value;
-    
-    const filtered = products.filter(p => {
-        return p.name.toLowerCase().includes(term) && 
-               (cat === 'all' || p.category === cat);
-    });
-    render(filtered);
+window.removeItem = (id) => {
+    if(confirm("確定移除？")) {
+        products = products.filter(p => p.id !== id);
+        save(); render();
+    }
 };
 
-searchInput.addEventListener('input', handleFilter);
-categoryFilter.addEventListener('change', handleFilter);
-
-// 5. 彈窗控制
-uploadBtn.onclick = (e) => { e.preventDefault(); modal.style.display = 'flex'; };
-document.getElementById('closeBtn').onclick = () => modal.style.display = 'none';
-
-// 6. 發布與表單驗證
-uploadForm.onsubmit = (e) => {
+// 表單提交
+uploadForm.onsubmit = async (e) => {
     e.preventDefault();
-    const name = document.getElementById('itemName').value;
-    const price = document.getElementById('itemPrice').value;
-    const category = document.getElementById('itemCategory').value;
-    const errorMsg = document.getElementById('errorMsg');
-
-    if (name.trim().length < 2) {
-        errorMsg.innerText = "請輸入完整的物件名稱";
-        return;
-    }
-
     const newItem = {
         id: Date.now(),
-        name,
-        price: parseInt(price),
-        category,
-        img: "✨"
+        name: document.getElementById('itemName').value,
+        price: document.getElementById('itemPrice').value,
+        category: document.getElementById('itemCategory').value,
+        img: currentCompressedImage
     };
 
     products.unshift(newItem);
-    saveToLocal();
-    render();
-    modal.style.display = 'none';
+    save(); render();
+    document.getElementById('uploadModal').style.display = 'none';
     uploadForm.reset();
-    errorMsg.innerText = "";
+    imagePreview.innerHTML = "";
+    currentCompressedImage = "";
 };
 
-// 7. 移除功能
-window.removeItem = (id) => {
-    if(confirm("確定要移除這個物件嗎？")) {
-        products = products.filter(p => p.id !== id);
-        saveToLocal();
-        render();
-    }
-};
+// 搜尋與過濾
+document.getElementById('searchInput').addEventListener('input', (e) => {
+    const term = e.target.value.toLowerCase();
+    render(products.filter(p => p.name.toLowerCase().includes(term)));
+});
 
-// 初始執行
+document.getElementById('categoryFilter').addEventListener('change', (e) => {
+    const cat = e.target.value;
+    render(cat === 'all' ? products : products.filter(p => p.category === cat));
+});
+
+// 彈窗控制
+document.querySelector('.upload-btn').onclick = () => document.getElementById('uploadModal').style.display = 'flex';
+document.getElementById('closeBtn').onclick = () => document.getElementById('uploadModal').style.display = 'none';
+
 render();
